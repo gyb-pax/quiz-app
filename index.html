@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>刷刷刷 · 随机刷题</title>
+    <style>
+        :root { --primary: #4A6CF7; --primary-light: #EEF1FE; --success: #10B981; --success-light: #ECFDF5;
+            --danger: #EF4444; --danger-light: #FEF2F2; --warning: #F59E0B; --warning-light: #FFFBEB;
+            --bg: #F0F2F7; --card: #FFFFFF; --text: #1E293B; --text-secondary: #64748B;
+            --border: #E2E8F0; --shadow: 0 1px 3px rgba(0,0,0,0.06); --radius: 16px; --radius-sm: 10px;
+            --transition: 0.2s cubic-bezier(0.4,0,0.2,1); }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; user-select: none; }
+        .container { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+        .header { text-align: center; padding: 20px 0 12px; }
+        .header .logo { font-size: 28px; }
+        .header h1 { font-size: 22px; font-weight: 700; }
+        .header .subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+        .card { background: var(--card); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px;
+            box-shadow: var(--shadow); border: 1px solid var(--border); }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 11px 22px; border-radius: 25px; font-size: 15px; font-weight: 600;
+            cursor: pointer; border: none; transition: var(--transition); }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 14px rgba(74,108,247,0.3); }
+        .btn-primary:hover { background: #3B5DE7; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-outline { background: #fff; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary-light); }
+        .btn-danger { background: #fff; color: var(--danger); border: 2px solid var(--danger); }
+        .btn-sm { padding: 7px 16px; font-size: 13px; border-radius: 20px; }
+        .btn-lg { padding: 14px 30px; font-size: 16px; border-radius: 28px; }
+        .btn:disabled { opacity: 0.45; pointer-events: none; }
+        textarea { width: 100%; min-height: 200px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+            padding: 14px 16px; font-size: 14px; font-family: 'Consolas', 'PingFang SC', monospace;
+            line-height: 1.7; resize: vertical; transition: var(--transition); background: #FAFBFC; color: var(--text); }
+        textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(74,108,247,0.08); }
+        .tag { display: inline-block; padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; }
+        .tag-single { background: #EFF6FF; color: #3B82F6; }
+        .tag-multi { background: #FDF2F8; color: #EC4899; }
+        .tag-judge { background: #FFFBEB; color: #D97706; }
+        .progress-bar-outer { background: #E2E8F0; border-radius: 10px; height: 8px; overflow: hidden; margin: 8px 0; }
+        .progress-bar-inner { height: 100%; border-radius: 10px; background: var(--primary); transition: width 0.4s ease; }
+        .progress-info { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+        .question-area { min-height: 160px; }
+        .question-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .question-text { font-size: 17px; font-weight: 600; line-height: 1.7; margin-bottom: 18px; }
+        .question-number { font-size: 13px; color: var(--text-secondary); }
+        .options-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+        .option-item { display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+            border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+            transition: var(--transition); background: #FAFBFC; font-size: 15px; }
+        .option-item:hover { border-color: #CBD5E1; background: #F8FAFC; }
+        .option-item.selected { border-color: var(--primary); background: var(--primary-light); }
+        .option-item.correct-reveal { border-color: var(--success)!important; background: var(--success-light)!important; }
+        .option-item.wrong-reveal { border-color: var(--danger)!important; background: var(--danger-light)!important; }
+        .option-item.missed-reveal { border-color: var(--warning)!important; background: var(--warning-light)!important; }
+        .option-letter { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; background: #E2E8F0; color: var(--text-secondary); }
+        .option-item.selected .option-letter { background: var(--primary); color: #fff; }
+        .option-item.correct-reveal .option-letter { background: var(--success); color: #fff; }
+        .option-item.wrong-reveal .option-letter { background: var(--danger); color: #fff; }
+        .option-item.missed-reveal .option-letter { background: var(--warning); color: #fff; }
+        .option-text { flex: 1; line-height: 1.5; }
+        .option-icon { font-size: 18px; flex-shrink: 0; display: none; }
+        .option-item.correct-reveal .icon-correct, .option-item.wrong-reveal .icon-wrong, .option-item.missed-reveal .icon-missed { display: inline; }
+        .feedback { padding: 12px 16px; border-radius: var(--radius-sm); font-weight: 600; font-size: 15px;
+            text-align: center; margin-top: 14px; display: none; animation: fadeInUp 0.25s ease; }
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+        .feedback.show { display: block; }
+        .feedback.correct { background: var(--success-light); color: #059669; }
+        .feedback.wrong { background: var(--danger-light); color: #DC2626; }
+        .nav-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+        .nav-buttons .btn { flex: 1; min-width: 80px; }
+        .result-summary { text-align: center; padding: 20px 10px; }
+        .result-score { font-size: 64px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+        .result-score.excellent { color: var(--success); }
+        .result-score.good { color: var(--primary); }
+        .result-score.fair { color: var(--warning); }
+        .result-score.poor { color: var(--danger); }
+        .result-detail { font-size: 15px; color: var(--text-secondary); margin: 8px 0 16px; }
+        .result-breakdown { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+        .result-stat { padding: 10px 18px; border-radius: 20px; font-weight: 600; font-size: 14px; }
+        .stat-correct { background: var(--success-light); color: #059669; }
+        .stat-wrong { background: var(--danger-light); color: #DC2626; }
+        .stat-total { background: #F1F5F9; color: #475569; }
+        .hidden { display: none !important; }
+        .checkbox-indicator { width:22px; height:22px; border-radius:6px; border:2px solid #CBD5E1; flex-shrink:0;
+            display:flex; align-items:center; justify-content:center; transition:var(--transition);
+            font-size:13px; color:transparent; background:#fff; }
+        .option-item.selected .checkbox-indicator { border-color:var(--primary); background:var(--primary); color:#fff; }
+        .option-item.correct-reveal .checkbox-indicator { border-color:var(--success); background:var(--success); color:#fff; }
+        .radio-indicator { width:20px; height:20px; border-radius:50%; border:2px solid #CBD5E1; flex-shrink:0;
+            display:flex; align-items:center; justify-content:center; transition:var(--transition); background:#fff; }
+        .radio-indicator::after { content:''; width:10px; height:10px; border-radius:50%; background:transparent; transition:var(--transition); }
+        .option-item.selected .radio-indicator { border-color:var(--primary); }
+        .option-item.selected .radio-indicator::after { background:var(--primary); }
+        .option-item.correct-reveal .radio-indicator { border-color:var(--success); }
+        .option-item.correct-reveal .radio-indicator::after { background:var(--success); }
+        .option-item.wrong-reveal .radio-indicator { border-color:var(--danger); }
+        .option-item.wrong-reveal .radio-indicator::after { background:var(--danger); }
+        .import-header { display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:8px 0; }
+        .import-header h3 { font-size:15px; font-weight:600; display:flex; align-items:center; gap:6px; }
+        .import-body { transition:max-height 0.35s ease, opacity 0.25s ease; overflow:hidden; }
+        .import-body.collapsed { max-height:0!important; opacity:0; margin-top:0; }
+        .import-body.expanded { max-height:600px; opacity:1; }
+        .checkbox-wrapper { display:flex; align-items:center; gap:8px; margin:12px 0 4px; font-size:14px; cursor:pointer; }
+        .checkbox-wrapper input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); cursor:pointer; }
+        .kbd-hint { font-size:11px; color:#94A3B8; text-align:center; margin-top:8px; }
+        .kbd { display:inline-block; padding:2px 7px; background:#F1F5F9; border-radius:4px;
+            font-family:monospace; font-size:11px; border:1px solid #E2E8F0; margin:0 1px; }
+        .footer { text-align:center; padding:20px; font-size:12px; color:#94A3B8; }
+        .footer a { color:var(--primary); text-decoration:none; }
+        .saved-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 12px; border-radius:12px;
+            font-size:12px; font-weight:500; background:var(--success-light); color:#059669; margin-left:8px; }
+        @media (max-width:480px) { .card { padding:16px 14px; } .question-text{font-size:15px}
+            .option-item{padding:11px 13px;font-size:14px} .option-letter{width:28px;height:28px;font-size:12px}
+            .btn{padding:10px 16px;font-size:14px} .result-score{font-size:50px} }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">📝</div>
+            <h1>刷刷刷 · 随机刷题</h1>
+            <p class="subtitle">粘贴题目 · 随机顺序 · 浏览器自动保存</p>
+        </div>
+
+        <!-- 导入面板 -->
+        <div class="card" id="importPanel">
+            <div class="import-header" id="importToggle">
+                <h3>📥 导入题目</h3>
+                <div>
+                    <span class="saved-badge" id="savedBadge" style="display:none;">💾 已有题库</span>
+                    <span style="font-size:13px;color:#94A3B8;" id="toggleIcon">▼ 展开</span>
+                </div>
+            </div>
+            <div class="import-body expanded" id="importBody">
+                <textarea id="questionInput" placeholder="在此粘贴题目...&#10;&#10;格式说明：&#10;• 每题第一行为题目&#10;• 后续行为选项，正确选项前加 *&#10;• 多选题在题目前加 [多选]&#10;• 判断题在题目前加 [判断]&#10;• 各题之间用空行隔开&#10;&#10;示例：&#10;中国的首都是哪里？&#10;*A. 北京&#10;B. 上海&#10;C. 广州&#10;&#10;[多选]以下哪些是哺乳动物？&#10;*A. 狗&#10;*B. 猫&#10;C. 鳄鱼&#10;&#10;[判断]地球绕着太阳转&#10;*对&#10;错"></textarea>
+
+                <label class="checkbox-wrapper">
+                    <input type="checkbox" id="randomOrderCheckbox" checked>
+                    <span>🔀 随机出题顺序</span>
+                </label>
+
+                <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="btnParse">🔍 解析并开始刷题</button>
+                    <button class="btn btn-outline btn-sm" id="btnLoadSample">📋 加载示例</button>
+                    <button class="btn btn-outline btn-sm" id="btnClear">🗑 清空</button>
+                </div>
+                <div id="parseMsg" style="margin-top:8px;font-size:13px;color:var(--text-secondary);"></div>
+            </div>
+        </div>
+
+        <!-- 刷题面板 -->
+        <div class="card hidden" id="quizPanel">
+            <div class="progress-info">
+                <span id="progressLabel">第 1/10 题</span>
+                <span id="scoreLabel">✅ 0 | ❌ 0</span>
+            </div>
+            <div class="progress-bar-outer">
+                <div class="progress-bar-inner" id="progressBar" style="width:0%;"></div>
+            </div>
+            <div class="question-area" id="questionArea">
+                <div class="question-meta">
+                    <span class="tag tag-single" id="typeTag">单选题</span>
+                    <span class="question-number" id="qNumber">第 1 题</span>
+                </div>
+                <div class="question-text" id="qText">题目加载中...</div>
+                <div class="options-list" id="optionsList"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-outline btn-sm" id="btnPrev" disabled>◀ 上一题</button>
+                <button class="btn btn-primary" id="btnSubmit" style="flex:2;">✅ 确认答案</button>
+                <button class="btn btn-outline btn-sm" id="btnNext" disabled>下一题 ▶</button>
+            </div>
+            <div class="kbd-hint">
+                快捷键：<span class="kbd">1</span>-<span class="kbd">9</span> 选择 &nbsp;
+                <span class="kbd">Enter</span> 确认 &nbsp;
+                <span class="kbd">←</span><span class="kbd">→</span> 切换
+            </div>
+            <div style="text-align:center;margin-top:8px;">
+                <button class="btn btn-outline btn-sm" id="btnQuit">📋 返回导入</button>
+            </div>
+        </div>
+
+        <!-- 结果面板 -->
+        <div class="card hidden" id="resultPanel">
+            <div class="result-summary">
+                <div style="font-size:48px;">🎉</div>
+                <h2 style="margin:8px 0;">练习完成！</h2>
+                <div class="result-score" id="resultScore">100%</div>
+                <div class="result-detail" id="resultDetail"></div>
+                <div class="result-breakdown">
+                    <span class="result-stat stat-total" id="statTotal">总计 0 题</span>
+                    <span class="result-stat stat-correct" id="statCorrect">✅ 正确 0</span>
+                    <span class="result-stat stat-wrong" id="statWrong">❌ 错误 0</span>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+                    <button class="btn btn-primary btn-lg" id="btnRetry">🔄 重新练习</button>
+                    <button class="btn btn-danger btn-lg" id="btnReviewWrong">📝 错题重练</button>
+                    <button class="btn btn-outline btn-lg" id="btnBackToImport">📥 导入新题</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            💾 题库自动保存在浏览器本地 &nbsp;·&nbsp; 换浏览器/清缓存后需重新导入
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  纯前端版 · 用 localStorage 保存题库
+        //
+        //  localStorage ≈ 浏览器的"小硬盘"
+        //  存进去的数据，关掉页面再打开还在
+        //  但换电脑/清缓存就没了
+        // ============================================================
+
+        // ---- localStorage 的 Key ----
+        const STORAGE_KEY = 'shuati_questions';
+
+        // ---- DOM ----
+        const importToggle = document.getElementById('importToggle');
+        const importBody = document.getElementById('importBody');
+        const toggleIcon = document.getElementById('toggleIcon');
+        const questionInput = document.getElementById('questionInput');
+        const randomOrderCheckbox = document.getElementById('randomOrderCheckbox');
+        const btnParse = document.getElementById('btnParse');
+        const btnLoadSample = document.getElementById('btnLoadSample');
+        const btnClear = document.getElementById('btnClear');
+        const parseMsg = document.getElementById('parseMsg');
+        const savedBadge = document.getElementById('savedBadge');
+        const quizPanel = document.getElementById('quizPanel');
+        const progressLabel = document.getElementById('progressLabel');
+        const scoreLabel = document.getElementById('scoreLabel');
+        const progressBar = document.getElementById('progressBar');
+        const typeTag = document.getElementById('typeTag');
+        const qNumber = document.getElementById('qNumber');
+        const qText = document.getElementById('qText');
+        const optionsList = document.getElementById('optionsList');
+        const feedback = document.getElementById('feedback');
+        const btnPrev = document.getElementById('btnPrev');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const btnNext = document.getElementById('btnNext');
+        const btnQuit = document.getElementById('btnQuit');
+        const resultPanel = document.getElementById('resultPanel');
+        const resultScore = document.getElementById('resultScore');
+        const resultDetail = document.getElementById('resultDetail');
+        const statTotal = document.getElementById('statTotal');
+        const statCorrect = document.getElementById('statCorrect');
+        const statWrong = document.getElementById('statWrong');
+        const btnRetry = document.getElementById('btnRetry');
+        const btnReviewWrong = document.getElementById('btnReviewWrong');
+        const btnBackToImport = document.getElementById('btnBackToImport');
+
+        // ---- 状态 ----
+        let allQuestions = [];
+        let quizQuestions = [];
+        let currentIndex = 0;
+        let answeredFlags = [];
+        let userAnswers = [];
+        let isSubmitted = false;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let quizFinished = false;
+
+        // ---- 工具 ----
+        function shuffleArray(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // ---- localStorage 操作（浏览器本地保存）----
+        function saveToLocal(questions) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+        }
+
+        function loadFromLocal() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : null;
+        }
+
+        // ---- 解析题目 ----
+        function parseQuestions(text) {
+            text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            const blocks = text.split(/\n\s*\n/).filter(block => block.trim() !== '');
+            if (blocks.length === 0) return { questions: [], errors: ['未找到任何题目'] };
+
+            const questions = [];
+            const errors = [];
+
+            blocks.forEach((block, blockIdx) => {
+                const lines = block.split('\n').filter(line => line.trim() !== '');
+                if (lines.length < 2) {
+                    errors.push(`第${blockIdx + 1}题：缺少选项`);
+                    return;
+                }
+                let questionLine = lines[0].trim();
+                let type = 'single';
+                if (/^\[多选\]/.test(questionLine)) { type = 'multi'; questionLine = questionLine.replace(/^\[多选\]\s*/, ''); }
+                else if (/^\[判断\]/.test(questionLine)) { type = 'judge'; questionLine = questionLine.replace(/^\[判断\]\s*/, ''); }
+
+                const options = [];
+                const correctIndices = [];
+                const optionLines = lines.slice(1);
+                optionLines.forEach((optLine, optIdx) => {
+                    let optText = optLine.trim();
+                    let isCorrect = false;
+                    if (optText.startsWith('*')) { isCorrect = true; optText = optText.substring(1).trim(); }
+                    optText = optText.replace(/^[A-Z]\s*[.．、)）]\s*/, '').replace(/^[A-Z]\s{1,3}/, '').trim();
+                    if (!optText) return;
+                    options.push(optText);
+                    if (isCorrect) correctIndices.push(options.length - 1);
+                });
+                if (options.length < 2) { errors.push(`第${blockIdx + 1}题：至少2个选项`); return; }
+                if (correctIndices.length === 0) { errors.push(`第${blockIdx + 1}题：没有正确选项`); return; }
+                if (type === 'single' && correctIndices.length > 1) type = 'multi';
+                questions.push({ type, question: questionLine, options, correctIndices });
+            });
+            return { questions, errors };
+        }
+
+        // ---- 开始刷题 ----
+        function startQuiz(sourceQuestions) {
+            if (sourceQuestions) allQuestions = sourceQuestions;
+            quizQuestions = randomOrderCheckbox.checked
+                ? shuffleArray([...allQuestions])
+                : [...allQuestions];
+
+            currentIndex = 0;
+            answeredFlags = new Array(quizQuestions.length).fill(false);
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            correctCount = 0;
+            wrongCount = 0;
+            quizFinished = false;
+            isSubmitted = false;
+
+            document.getElementById('importPanel').classList.add('hidden');
+            resultPanel.classList.add('hidden');
+            quizPanel.classList.remove('hidden');
+            updateScoreStats();
+            renderQuestion();
+            updateNavButtons();
+        }
+
+        function renderQuestion() {
+            if (quizQuestions.length === 0) return;
+            const q = quizQuestions[currentIndex];
+            isSubmitted = answeredFlags[currentIndex];
+
+            typeTag.textContent = q.type === 'multi' ? '多选题' : q.type === 'judge' ? '判断题' : '单选题';
+            typeTag.className = 'tag';
+            typeTag.classList.add(q.type === 'multi' ? 'tag-multi' : q.type === 'judge' ? 'tag-judge' : 'tag-single');
+
+            qNumber.textContent = `第 ${currentIndex + 1} 题`;
+            progressLabel.textContent = `第 ${currentIndex + 1}/${quizQuestions.length} 题`;
+            qText.textContent = q.question;
+            progressBar.style.width = ((currentIndex + 1) / quizQuestions.length * 100) + '%';
+
+            optionsList.innerHTML = '';
+            const savedAnswer = userAnswers[currentIndex];
+            const isMulti = q.type === 'multi';
+
+            q.options.forEach((optText, optIdx) => {
+                const li = document.createElement('li');
+                li.className = 'option-item';
+                li.setAttribute('data-index', optIdx);
+                li.tabIndex = 0;
+                const letter = String.fromCharCode(65 + optIdx);
+                const ind = isMulti
+                    ? `<span class="checkbox-indicator">✓</span>`
+                    : `<span class="radio-indicator"></span>`;
+                li.innerHTML = `${ind}<span class="option-letter">${letter}</span><span class="option-text">${optText}</span><span class="option-icon icon-correct">✅</span><span class="option-icon icon-wrong">❌</span><span class="option-icon icon-missed">⚠️</span>`;
+
+                if (isSubmitted) {
+                    const corr = q.correctIndices.includes(optIdx);
+                    let sel = false;
+                    if (isMulti && Array.isArray(savedAnswer)) sel = savedAnswer.includes(optIdx);
+                    else if (!isMulti) sel = (savedAnswer === optIdx);
+                    if (corr && sel) li.classList.add('correct-reveal');
+                    else if (!corr && sel) li.classList.add('wrong-reveal');
+                    else if (corr && !sel) li.classList.add('missed-reveal');
+                    li.style.pointerEvents = 'none';
+                } else {
+                    if (isMulti && Array.isArray(savedAnswer) && savedAnswer.includes(optIdx)) li.classList.add('selected');
+                    else if (!isMulti && savedAnswer === optIdx) li.classList.add('selected');
+                    li.addEventListener('click', () => handleOptionClick(optIdx));
+                }
+                optionsList.appendChild(li);
+            });
+
+            feedback.classList.remove('show', 'correct', 'wrong');
+            if (isSubmitted) {
+                if (checkAnswerCorrect(currentIndex)) {
+                    feedback.textContent = '✅ 回答正确！';
+                    feedback.classList.add('correct', 'show');
+                } else {
+                    const cl = q.correctIndices.map(i => String.fromCharCode(65 + i)).join('、');
+                    feedback.textContent = `❌ 回答错误！正确答案：${cl}`;
+                    feedback.classList.add('wrong', 'show');
+                }
+            }
+            updateNavButtons();
+            updateScoreStats();
+            updateSubmitButton();
+        }
+
+        function handleOptionClick(idx) {
+            if (isSubmitted) return;
+            const q = quizQuestions[currentIndex];
+            if (q.type === 'multi') {
+                let cur = userAnswers[currentIndex];
+                if (!Array.isArray(cur)) cur = [];
+                const p = cur.indexOf(idx);
+                if (p >= 0) cur.splice(p, 1); else cur.push(idx);
+                userAnswers[currentIndex] = [...cur];
+            } else {
+                userAnswers[currentIndex] = idx;
+            }
+            refreshSelection();
+            updateSubmitButton();
+        }
+
+        function refreshSelection() {
+            if (isSubmitted) return;
+            const q = quizQuestions[currentIndex];
+            const saved = userAnswers[currentIndex];
+            document.querySelectorAll('.option-item').forEach((item, i) => {
+                item.classList.remove('selected');
+                if (q.type === 'multi' && Array.isArray(saved) && saved.includes(i)) item.classList.add('selected');
+                else if (q.type !== 'multi' && saved === i) item.classList.add('selected');
+            });
+        }
+
+        function updateSubmitButton() {
+            if (isSubmitted) {
+                btnSubmit.textContent = '✅ 已确认'; btnSubmit.disabled = true; btnSubmit.className = 'btn btn-success';
+                return;
+            }
+            const saved = userAnswers[currentIndex];
+            const q = quizQuestions[currentIndex];
+            const has = q.type === 'multi' ? (Array.isArray(saved) && saved.length > 0) : (saved !== null && saved !== undefined);
+            btnSubmit.textContent = '✅ 确认答案'; btnSubmit.disabled = !has; btnSubmit.className = 'btn btn-primary';
+        }
+
+        function checkAnswerCorrect(index) {
+            const q = quizQuestions[index], a = userAnswers[index];
+            if (a === null || a === undefined) return false;
+            if (q.type === 'multi') {
+                if (!Array.isArray(a)) return false;
+                const cs = new Set(q.correctIndices), us = new Set(a);
+                return cs.size === us.size && [...cs].every(v => us.has(v));
+            }
+            return a === q.correctIndices[0];
+        }
+
+        function updateScoreStats() {
+            scoreLabel.textContent = `✅ ${correctCount} | ❌ ${wrongCount}`;
+            if (quizFinished) { progressLabel.textContent = `已完成 ${quizQuestions.length} 题`; progressBar.style.width = '100%'; }
+        }
+
+        function updateNavButtons() {
+            btnPrev.disabled = (currentIndex === 0 || quizFinished);
+            btnNext.disabled = (currentIndex >= quizQuestions.length - 1 || quizFinished);
+            if (quizFinished) btnSubmit.disabled = true;
+        }
+
+        function goToNext() {
+            if (currentIndex < quizQuestions.length - 1) { currentIndex++; isSubmitted = answeredFlags[currentIndex]; renderQuestion(); updateNavButtons(); }
+            checkQuizCompletion();
+        }
+
+        function goToPrev() {
+            if (currentIndex > 0) { currentIndex--; isSubmitted = answeredFlags[currentIndex]; renderQuestion(); updateNavButtons(); }
+        }
+
+        function checkQuizCompletion() {
+            if (answeredFlags.every(f => f) && !quizFinished) { quizFinished = true; showResults(); }
+        }
+
+        function showResults() {
+            quizPanel.classList.add('hidden');
+            resultPanel.classList.remove('hidden');
+            const total = quizQuestions.length, correct = correctCount, w = wrongCount;
+            const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+            resultScore.textContent = pct + '%';
+            resultScore.className = 'result-score';
+            resultScore.classList.add(pct >= 90 ? 'excellent' : pct >= 70 ? 'good' : pct >= 50 ? 'fair' : 'poor');
+            resultDetail.textContent = `共 ${total} 题，答对 ${correct} 题，答错 ${w} 题`;
+            statTotal.textContent = `📋 总计 ${total} 题`;
+            statCorrect.textContent = `✅ 正确 ${correct}`;
+            statWrong.textContent = `❌ 错误 ${w}`;
+            btnReviewWrong.disabled = (w === 0);
+            btnReviewWrong.textContent = w === 0 ? '🎉 全部正确！' : '📝 错题重练';
+        }
+
+        // ---- 事件绑定 ----
+        importToggle.addEventListener('click', () => {
+            const c = importBody.classList.contains('collapsed');
+            importBody.classList.remove('collapsed', 'expanded');
+            importBody.classList.add(c ? 'expanded' : 'collapsed');
+            toggleIcon.textContent = c ? '▲ 收起' : '▼ 展开';
+        });
+
+        const sampleText = [
+            '中国的首都是哪里？', '*A. 北京', 'B. 上海', 'C. 广州', 'D. 深圳', '',
+            '地球的卫星是哪个？', 'A. 太阳', '*B. 月球', 'C. 火星', 'D. 金星', '',
+            '[多选]以下哪些是哺乳动物？', '*A. 狗', '*B. 猫', 'C. 鳄鱼', 'D. 麻雀', '',
+            '[多选]以下哪些是编程语言？', '*A. Python', '*B. JavaScript', 'C. HTML', '*D. Java', '',
+            '[判断]地球绕着太阳转', '*对', '错', '',
+            '[判断]水在0°C以下会结冰', '*正确', '错误', '',
+            '以下哪个不是水果？', 'A. 苹果', 'B. 香蕉', '*C. 土豆', 'D. 橙子', '',
+            '[多选]以下哪些是中国的直辖市？', '*A. 北京', '*B. 上海', 'C. 深圳', '*D. 重庆'
+        ].join('\n');
+
+        btnLoadSample.addEventListener('click', () => {
+            questionInput.value = sampleText;
+            parseMsg.textContent = '✅ 示例已加载';
+            parseMsg.style.color = '#10B981';
+        });
+
+        btnClear.addEventListener('click', () => { questionInput.value = ''; parseMsg.textContent = ''; });
+
+        // ---- 核心：解析 + 自动保存到本地 ----
+        btnParse.addEventListener('click', () => {
+            const text = questionInput.value.trim();
+            if (!text) { parseMsg.textContent = '⚠️ 请粘贴题目'; parseMsg.style.color = '#EF4444'; return; }
+
+            const { questions, errors } = parseQuestions(text);
+            if (errors.length > 0 && questions.length === 0) {
+                parseMsg.innerHTML = '❌ 解析失败：<br>' + errors.join('<br>');
+                parseMsg.style.color = '#EF4444'; return;
+            }
+            if (questions.length === 0) { parseMsg.textContent = '❌ 未解析出有效题目'; parseMsg.style.color = '#EF4444'; return; }
+
+            // ★ 保存到浏览器本地！
+            saveToLocal(questions);
+            allQuestions = questions;
+
+            const warn = errors.length > 0 ? ' ⚠️ ' + errors.join('；') : '';
+            parseMsg.textContent = `✅ ${questions.length} 道题目已保存到本地！${warn}`;
+            parseMsg.style.color = errors.length > 0 ? '#F59E0B' : '#10B981';
+            savedBadge.style.display = 'inline-flex';
+
+            importBody.classList.add('collapsed');
+            importBody.classList.remove('expanded');
+            toggleIcon.textContent = '▼ 展开';
+            startQuiz(questions);
+        });
+
+        btnSubmit.addEventListener('click', () => {
+            if (isSubmitted || quizFinished) return;
+            const q = quizQuestions[currentIndex];
+            const saved = userAnswers[currentIndex];
+            const has = q.type === 'multi' ? (Array.isArray(saved) && saved.length > 0) : (saved !== null);
+            if (!has) return;
+            if (checkAnswerCorrect(currentIndex)) correctCount++; else wrongCount++;
+            answeredFlags[currentIndex] = true; isSubmitted = true;
+            renderQuestion(); updateScoreStats();
+            if (currentIndex < quizQuestions.length - 1) setTimeout(goToNext, 800);
+            else checkQuizCompletion();
+        });
+
+        btnNext.addEventListener('click', goToNext);
+        btnPrev.addEventListener('click', goToPrev);
+
+        btnRetry.addEventListener('click', () => { quizQuestions = [...allQuestions]; startQuiz(); });
+
+        btnReviewWrong.addEventListener('click', () => {
+            if (wrongCount === 0) return;
+            const wq = [];
+            quizQuestions.forEach((q, i) => { if (answeredFlags[i] && !checkAnswerCorrect(i)) wq.push({ ...q }); });
+            if (wq.length === 0) { alert('没有错题'); return; }
+            quizQuestions = wq; startQuiz();
+        });
+
+        btnBackToImport.addEventListener('click', () => {
+            quizPanel.classList.add('hidden'); resultPanel.classList.add('hidden');
+            document.getElementById('importPanel').classList.remove('hidden');
+            importBody.classList.remove('collapsed'); importBody.classList.add('expanded');
+            toggleIcon.textContent = '▲ 收起'; quizFinished = false;
+        });
+
+        btnQuit.addEventListener('click', () => {
+            if (quizFinished || confirm('返回导入界面？进度将丢失。')) {
+                quizPanel.classList.add('hidden'); resultPanel.classList.add('hidden');
+                document.getElementById('importPanel').classList.remove('hidden');
+                importBody.classList.remove('collapsed'); importBody.classList.add('expanded');
+                toggleIcon.textContent = '▲ 收起'; quizFinished = false;
+            }
+        });
+
+        // 快捷键
+        document.addEventListener('keydown', (e) => {
+            if (quizPanel.classList.contains('hidden') || quizFinished) return;
+            const k = e.key;
+            if (/^[1-9]$/.test(k)) { const i = parseInt(k) - 1, q = quizQuestions[currentIndex]; if (i < q.options.length) { e.preventDefault(); handleOptionClick(i); } }
+            if (/^[a-iA-I]$/.test(k)) { const i = k.toUpperCase().charCodeAt(0) - 65, q = quizQuestions[currentIndex]; if (i < q.options.length) { e.preventDefault(); handleOptionClick(i); } }
+            if (k === 'Enter' && !isSubmitted && !btnSubmit.disabled) { e.preventDefault(); btnSubmit.click(); }
+            if (k === 'ArrowRight' && !btnNext.disabled && isSubmitted) { e.preventDefault(); goToNext(); }
+            if (k === 'ArrowLeft' && !btnPrev.disabled) { e.preventDefault(); goToPrev(); }
+        });
+
+        // ---- 初始化：检查本地是否有已保存的题库 ----
+        function init() {
+            const saved = loadFromLocal();
+            if (saved && Array.isArray(saved) && saved.length > 0) {
+                savedBadge.style.display = 'inline-flex';
+                parseMsg.textContent = `💡 本地已有 ${saved.length} 道题目，点击"解析并开始刷题"可覆盖更新`;
+                parseMsg.style.color = '#64748B';
+                // 预填示例到文本框
+                questionInput.value = sampleText;
+            } else {
+                questionInput.value = sampleText;
+                parseMsg.textContent = '💡 已加载示例题目，可直接点击"解析并开始刷题"';
+                parseMsg.style.color = '#64748B';
+            }
+        }
+        init();
+    </script>
+</body>
+</html>
